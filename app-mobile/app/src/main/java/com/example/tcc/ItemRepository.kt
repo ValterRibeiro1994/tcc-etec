@@ -74,7 +74,11 @@ object ItemRepository {
                         "sincronizado" to false
                     )
                     db.collection("denuncias").add(dados)
-                        .addOnSuccessListener { sucesso() }
+                        .addOnSuccessListener {
+                            sucesso()
+                            // avisa o site para já levar a denúncia para o MySQL
+                            pedirSincronizacao()
+                        }
                         .addOnFailureListener { ex ->
                             erro(ex.localizedMessage ?: "Foto enviada, mas falhou ao salvar a denúncia.")
                         }
@@ -82,6 +86,30 @@ object ItemRepository {
             } catch (ex: Exception) {
                 mainHandler.post { erro(ex.localizedMessage ?: "Falha ao enviar imagem para Cloudinary.") }
             }
+        }
+    }
+
+    /**
+     * Pede ao site para sincronizar Firebase <-> MySQL agora (o site roda no máximo 1x por minuto).
+     * [mudou] recebe true quando algo foi trazido/enviado, para a tela recarregar a lista.
+     * Falhas são ignoradas: o site também sincroniza sozinho quando o mural é aberto.
+     */
+    fun pedirSincronizacao(mudou: (Boolean) -> Unit = {}) {
+        executor.execute {
+            val houveMudanca = runCatching {
+                val conn = URL("${SiteConfig.URL}/sincronizacao/executar").openConnection() as HttpURLConnection
+                try {
+                    conn.connectTimeout = 8000
+                    conn.readTimeout = 30000
+                    if (conn.responseCode !in 200..299) return@runCatching false
+                    val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+                    val dados = json.optJSONObject("dados") ?: return@runCatching false
+                    listOf("importadas", "enviadas", "status", "apagadas").any { dados.optInt(it) > 0 }
+                } finally {
+                    conn.disconnect()
+                }
+            }.getOrDefault(false)
+            mainHandler.post { mudou(houveMudanca) }
         }
     }
 
@@ -156,6 +184,28 @@ object ItemRepository {
         }
     }
 
+    /**
+     * Denúncias do app gravam a foto em "fotoUri" (link do Cloudinary).
+     * Denúncias que vêm do site podem chegar com outro nome de campo e,
+     * como o site guarda a foto no MySQL, às vezes em base64 em vez de link.
+     * Devolve algo que o Glide sabe abrir: "https://..." ou "data:image/...;base64,...".
+     */
+    private val CAMPOS_FOTO = listOf("fotoUri", "fotoUrl", "imagem", "imagemUrl", "foto", "imagem_denuncia")
+
+    private fun lerFoto(doc: QueryDocumentSnapshot): String? {
+        val valor = CAMPOS_FOTO
+            .firstNotNullOfOrNull { campo -> (doc.get(campo) as? String)?.trim()?.takeIf { it.isNotEmpty() } }
+            ?: return null
+        return when {
+            valor.startsWith("https://") || valor.startsWith("http://") -> valor
+            valor.startsWith("data:image") -> valor
+            // base64 "puro", sem o prefixo data: (JPEG começa com /9j/, PNG com iVBOR)
+            valor.startsWith("/9j/") -> "data:image/jpeg;base64,$valor"
+            valor.startsWith("iVBOR") -> "data:image/png;base64,$valor"
+            else -> null
+        }
+    }
+
     private fun converter(doc: QueryDocumentSnapshot): Item {
         val mysqlId = doc.getLong("mysqlId") ?: 0L
         val idDenuncia = doc.getLong("idDenuncia") ?: 0L
@@ -168,7 +218,7 @@ object ItemRepository {
             titulo = doc.getString("titulo").orEmpty(),
             categoria = doc.getString("categoria").orEmpty(),
             descricao = doc.getString("descricao").orEmpty(),
-            fotoUri = doc.getString("fotoUri")?.takeIf { it.isNotBlank() },
+            fotoUri = lerFoto(doc),
             endereco = doc.getString("endereco").orEmpty(),
             firebaseId = doc.id,
             usuarioUid = doc.getString("usuarioUid").orEmpty(),
@@ -190,13 +240,36 @@ object ItemRepository {
             perfilUsuario = doc.getString("perfilUsuario") ?: "municipe",
             autorNome = if (doc.getBoolean("anonima") == true) "Anônimo" else doc.getString("autorNome").orEmpty(),
             fotoPublicId = doc.getString("fotoPublicId").orEmpty(),
-            origem = doc.getString("origem").orEmpty()
+            origem = doc.getString("origem").orEmpty(),
+            removerSolicitado = doc.getBoolean("removerSolicitado") ?: false
         )
+    }
+
+    /**
+     * Pede para remover uma denúncia do usuário. O app só marca o pedido (as regras do
+     * Firestore não deixam apagar direto); o site apaga no MySQL, onde também estão as
+     * respostas do representante, e então apaga o documento. Some da tela na hora.
+     */
+    fun solicitarRemocao(item: Item, sucesso: () -> Unit, erro: (String) -> Unit) {
+        if (item.firebaseId.isBlank()) { erro("Denúncia inválida."); return }
+        if (StatusDenuncia.concluida(item.status)) {
+            erro("Denúncias concluídas não podem ser removidas."); return
+        }
+        db.collection("denuncias").document(item.firebaseId)
+            .update("removerSolicitado", true)
+            .addOnSuccessListener {
+                sucesso()
+                pedirSincronizacao()
+            }
+            .addOnFailureListener { erro(it.localizedMessage ?: "Não foi possível remover a denúncia.") }
     }
 
     fun buscarTodos(sucesso: (List<Item>) -> Unit, erro: (String) -> Unit) {
         db.collection("denuncias").get()
-            .addOnSuccessListener { sucesso(it.map(::converter).sortedByDescending { item -> item.criadoEm?.seconds ?: 0L }) }
+            .addOnSuccessListener {
+                sucesso(it.map(::converter).filterNot { item -> item.removerSolicitado }
+                    .sortedByDescending { item -> item.criadoEm?.seconds ?: 0L })
+            }
             .addOnFailureListener { erro(it.localizedMessage ?: "Erro ao buscar denúncias.") }
     }
 
@@ -204,13 +277,14 @@ object ItemRepository {
         db.collection("denuncias").addSnapshotListener { resultado, ex ->
             if (ex != null) erro(ex.localizedMessage ?: "Erro ao atualizar denúncias.")
             else sucesso(resultado?.documents?.mapNotNull { doc -> (doc as? QueryDocumentSnapshot)?.let(::converter) }
+                ?.filterNot { it.removerSolicitado }
                 ?.sortedByDescending { item -> item.criadoEm?.seconds ?: 0L } ?: emptyList())
         }
 
     fun buscarMinhas(sucesso: (List<Item>) -> Unit, erro: (String) -> Unit) {
         val uid = auth.currentUser?.uid ?: run { erro("Usuário não autenticado."); return }
         db.collection("denuncias").whereEqualTo("usuarioUid", uid).get()
-            .addOnSuccessListener { sucesso(it.map(::converter)) }
+            .addOnSuccessListener { sucesso(it.map(::converter).filterNot { item -> item.removerSolicitado }) }
             .addOnFailureListener { erro(it.localizedMessage ?: "Erro ao buscar suas denúncias.") }
     }
 }

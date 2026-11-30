@@ -49,10 +49,15 @@ dependencies {
     implementation(libs.androidx.navigation.ui.ktx)
     implementation(libs.material)
     implementation("com.google.code.gson:gson:2.13.2")
+
+    // Baixa e mostra as fotos das denúncias (URLs do Cloudinary)
+    implementation("com.github.bumptech.glide:glide:4.16.0")
     // Firebase
     implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
+    // Notificações com o app fechado (o site envia pelo FCM)
+    implementation("com.google.firebase:firebase-messaging")
 
     // Credential Manager
     implementation("androidx.credentials:credentials:1.3.0")

@@ -29,5 +29,7 @@ data class Item(
     val perfilUsuario: String = "municipe",
     val autorNome: String = "",
     val fotoPublicId: String = "",
-    val origem: String = ""
+    val origem: String = "",
+    /** O dono pediu para remover; o site apaga no MySQL e depois o documento some. */
+    val removerSolicitado: Boolean = false
 )

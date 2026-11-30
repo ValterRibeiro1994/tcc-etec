@@ -314,6 +314,23 @@ class DenunciasRepositorio {
         return $rua;
     }
 
+    // ADICIONADO: devolve só os bytes da foto (BLOB) de uma denúncia, ou null se não tiver.
+    // Usado pela rota GET ./denuncia/imagem?id=N, que o app Android carrega pelo link em "fotoUri".
+    public function buscarImagem(int $id): string|null {
+        $tabela_denuncia = $GLOBALS['denuncia'];
+        $conexao = (new Conexao())->getConexao();
+        $sql = $conexao->prepare("SELECT imagem_denuncia FROM $tabela_denuncia WHERE id_denuncia = :id");
+        $sql->bindValue(':id', $id, PDO::PARAM_INT);
+        $sql->execute();
+        $blob = $sql->fetchColumn();
+        if ($blob === false || $blob === null || $blob === '')
+            return null;
+        // alguns drivers devolvem o BLOB como stream
+        if (is_resource($blob))
+            $blob = stream_get_contents($blob);
+        return $blob === '' ? null : $blob;
+    }
+
     // ADICIONADO: imagem (BLOB) -> data URI base64, ou null quando a denúncia não tem foto
     private function imagemParaDataUri($blob): string|null
     {

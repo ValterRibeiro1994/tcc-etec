@@ -150,6 +150,19 @@
 
             </LinearLayout>
 
+            <!-- Só aparece em "Minhas denúncias", para denúncias que ainda não foram concluídas -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRemoverDenuncia"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginTop="12dp"
+                android:text="🗑   Remover"
+                android:textColor="@color/sbc_perigo"
+                android:visibility="gone"
+                app:strokeColor="@color/sbc_perigo" />
+
         </LinearLayout>
 
     </LinearLayout>

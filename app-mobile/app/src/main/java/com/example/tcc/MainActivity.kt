@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.TextView
 
 import androidx.activity.enableEdgeToEdge
@@ -170,6 +171,14 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
 
         carregarDenuncias()
+
+        // Endereço deste celular para o site mandar notificações com o app fechado
+        TokenFcm.registrar()
+
+        // Pede ao site para trocar denúncias/status com o MySQL; se algo mudou, recarrega
+        ItemRepository.pedirSincronizacao { mudou ->
+            if (mudou && !isFinishing && !isDestroyed) carregarDenuncias()
+        }
     }
 
 
@@ -196,18 +205,29 @@ class MainActivity : AppCompatActivity() {
 
     private fun configurarFiltros() {
 
-        // Cada botão aponta para o MESMO texto que a denúncia grava
-        // (Regras.CATEGORIAS), senão o filtro nunca encontra nada.
-        botoesFiltro = mapOf(
-            TODOS to findViewById(R.id.btnTodos),
-            Regras.CATEGORIAS[0] to findViewById(R.id.btnIluminacao),
-            Regras.CATEGORIAS[1] to findViewById(R.id.btnInfraestrutura),
-            Regras.CATEGORIAS[2] to findViewById(R.id.btnSaneamento)
-        )
+        // Um botão para "Todos" e um para cada categoria de Regras.CATEGORIAS
+        // (o MESMO texto que a denúncia grava e que existe em tb_categoria).
+        val container = binding.layoutFiltros
+        container.removeAllViews()
+        val dp = resources.displayMetrics.density
 
-        botoesFiltro.forEach { (categoria, botao) ->
-            botao.setOnClickListener { filtrar(categoria) }
+        botoesFiltro = (listOf(TODOS) + Regras.CATEGORIAS).withIndex().associate { (i, categoria) ->
+            val botao = MaterialButton(this).apply {
+                text = categoria
+                isAllCaps = false
+                minWidth = 0
+                minimumWidth = 0
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                cornerRadius = (14 * dp).toInt()
+                setOnClickListener { filtrar(categoria) }
+            }
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, (48 * dp).toInt()
+            ).apply { if (i > 0) marginStart = (8 * dp).toInt() }
+            container.addView(botao, params)
+            categoria to botao
         }
+        destacarFiltro(categoriaAtual)
     }
 
 

@@ -26,6 +26,7 @@
     <color name="sbc_circulo_stat">#AAB590</color>     <!-- círculos das estatísticas no Perfil -->
     <color name="sbc_contorno">#000000</color>         <!-- contorno grosso dos círculos -->
     <color name="sbc_categoria">#667257</color>        <!-- categoria no cartão do Mural -->
+    <color name="sbc_perigo">#C62828</color>           <!-- "Excluir conta" -->
 
     <!-- Nomes antigos usados pela tela de denúncia (apontam para a paleta acima) -->
     <color name="fundo_denuncia">@color/sbc_fundo</color>

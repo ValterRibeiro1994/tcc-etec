@@ -106,72 +106,14 @@
             android:fillViewport="false"
             android:scrollbars="none">
 
+            <!-- Os botões de filtro são criados pelo MainActivity a partir de Regras.CATEGORIAS
+                 (as mesmas categorias de tb_categoria no MySQL) -->
             <LinearLayout
+                android:id="@+id/layoutFiltros"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnTodos"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:minWidth="0dp"
-                    android:text="Todos"
-                    android:textAllCaps="false"
-                    android:textColor="@color/sbc_texto"
-                    android:textStyle="bold"
-                    app:backgroundTint="@color/sbc_circulo_stat"
-                    app:cornerRadius="14dp"
-                    app:strokeColor="@color/sbc_acento"
-                    app:strokeWidth="0dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnIluminacao"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:layout_marginStart="8dp"
-                    android:minWidth="0dp"
-                    android:text="Iluminação"
-                    android:textAllCaps="false"
-                    android:textColor="@color/sbc_texto"
-                    android:textStyle="bold"
-                    app:backgroundTint="@color/sbc_circulo_stat"
-                    app:cornerRadius="14dp"
-                    app:strokeColor="@color/sbc_acento"
-                    app:strokeWidth="0dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnInfraestrutura"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:layout_marginStart="8dp"
-                    android:minWidth="0dp"
-                    android:text="Infraestrutura"
-                    android:textAllCaps="false"
-                    android:textColor="@color/sbc_texto"
-                    android:textStyle="bold"
-                    app:backgroundTint="@color/sbc_circulo_stat"
-                    app:cornerRadius="14dp"
-                    app:strokeColor="@color/sbc_acento"
-                    app:strokeWidth="0dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSaneamento"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginEnd="8dp"
-                    android:minWidth="0dp"
-                    android:text="Saneamento"
-                    android:textAllCaps="false"
-                    android:textColor="@color/sbc_texto"
-                    android:textStyle="bold"
-                    app:backgroundTint="@color/sbc_circulo_stat"
-                    app:cornerRadius="14dp"
-                    app:strokeColor="@color/sbc_acento"
-                    app:strokeWidth="0dp" />
-
-            </LinearLayout>
+                android:orientation="horizontal"
+                android:paddingEnd="8dp" />
 
         </HorizontalScrollView>
 

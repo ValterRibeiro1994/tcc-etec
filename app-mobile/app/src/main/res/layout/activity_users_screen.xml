@@ -290,13 +290,49 @@
                     android:padding="8dp">
 
 
-                    <!-- MODO ESCURO -->
+                    <!-- MINHAS DENÚNCIAS -->
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnDarkMode"
+                        android:id="@+id/btnMinhasDenuncias"
                         android:layout_width="match_parent"
                         android:layout_height="60dp"
-                        android:text="☾   Modo escuro"
+                        android:text="☷   Minhas denúncias"
+                        android:textAllCaps="false"
+                        android:textColor="@color/sbc_texto"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/sbc_card"
+                        app:cornerRadius="14dp"
+                        app:strokeColor="@color/sbc_borda"
+                        app:strokeWidth="2dp" />
+
+
+                    <!-- NOTIFICAÇÕES (o texto mostra quantas não foram lidas) -->
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnNotificacoes"
+                        android:layout_width="match_parent"
+                        android:layout_height="60dp"
+                        android:layout_marginTop="10dp"
+                        android:text="🔔   Notificações"
+                        android:textAllCaps="false"
+                        android:textColor="@color/sbc_texto"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/sbc_card"
+                        app:cornerRadius="14dp"
+                        app:strokeColor="@color/sbc_borda"
+                        app:strokeWidth="2dp" />
+
+
+                    <!-- CONFIGURAÇÕES (modo escuro fica lá dentro) -->
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnConfiguracoes"
+                        android:layout_width="match_parent"
+                        android:layout_height="60dp"
+                        android:layout_marginTop="10dp"
+                        android:text="⚙   Configurações"
                         android:textAllCaps="false"
                         android:textColor="@color/sbc_texto"
                         android:textSize="18sp"

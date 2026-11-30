@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 13+: pedir para mostrar notificações na barra do celular -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:name=".TemaApp"
         android:allowBackup="true"
@@ -44,6 +48,30 @@
             android:name=".RegisterScreen"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <!-- Recebe as notificações do site pelo Firebase Cloud Messaging (app fechado também) -->
+        <service
+            android:name=".MensagensFcm"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="denuncias" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notificacao" />
+
+        <activity
+            android:name=".MinhasDenunciasScreen"
+            android:exported="false" />
+        <activity
+            android:name=".NotificacoesScreen"
+            android:exported="false" />
+        <activity
+            android:name=".ConfiguracoesScreen"
+            android:exported="false" />
     </application>
 
 </manifest>

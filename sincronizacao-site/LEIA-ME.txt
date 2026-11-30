@@ -1,0 +1,56 @@
+SINCRONIZAÇÃO APP (Firebase) <-> SITE (MySQL)
+=============================================
+
+Estes arquivos foram feitos em cima do site PUBLICADO (web.zip), não da pasta app-web,
+que está mais antiga. Suba-os na hospedagem mantendo as pastas.
+
+PASSO 1 - Banco de dados (uma vez só)
+  phpMyAdmin > banco tcc_bd6 > aba SQL > cole o conteúdo de banco/sincronizacao.sql > Executar.
+  Isso:
+    - aumenta a coluna da foto (BLOB de 64 KB -> MEDIUMBLOB). Fotos maiores que 64 KB
+      falhavam ou eram cortadas;
+    - cria tb_sinc_usuario e tb_sinc_denuncia (quem é quem entre o app e o site).
+
+PASSO 2 - Chave do Firebase (uma vez só)
+  Console do Firebase > ⚙ Configurações do projeto > Contas de serviço > Gerar nova chave privada.
+  Copie app/config-firebase.example.php como app/config-firebase.php NO SERVIDOR
+  e cole project_id, client_email e private_key do arquivo .json baixado.
+  NUNCA coloque config-firebase.php nem o .json no GitHub.
+
+PASSO 3 - Subir os arquivos (FTP / gerenciador de arquivos da hospedagem)
+  app/service/firestoreRest.php                 (novo)
+  app/service/sincronizacaoFirebase.php         (novo)
+  app/controller/sincronizacaoController.php    (novo)
+  app/controller/DenunciaController.php         (substitui: rota da foto + sincroniza ao abrir o mural)
+  app/database/repositorios/denunciasRepositorio.php (substitui: buscarImagem)
+  app/config-firebase.php                       (o que você criou no passo 2)
+
+PASSO 4 - Regras do Firestore
+  Console do Firebase > Firestore > Regras > cole o regrasfirebase.txt atualizado > Publicar.
+  (A lista de categorias agora é igual à tb_categoria.)
+
+PASSO 5 - Testar
+  Abra no navegador:  https://tcc3edsmodetecgr6.websiteseguro.com/sincronizacao/executar
+  Deve responder "Sincronização concluída" com os números do que foi trazido/enviado.
+  Se responder "app/config-firebase.php não existe", refaça o passo 2.
+  Se responder "erro (veja o log do servidor)", veja o error.log da hospedagem.
+  (Se chamar de novo em menos de 1 minuto responde "rodou há menos de 1 minuto": é normal.)
+
+COMO FUNCIONA
+  App -> site: denúncia enviada pelo app vira uma linha em tb_denuncia. O autor é ligado
+    pelo e-mail a uma conta do site; se não existir, é criada (com o CPF do cadastro do app
+    e uma senha aleatória). A foto do Cloudinary é baixada (reduzida a 1280px) para o BLOB.
+    Categoria que não existir no banco vira "Outros Serviços Urbanos".
+  Site -> app: cada denúncia do site vira o documento "web_{id}" no Firestore, com a foto
+    em /denuncia/imagem?id={id}. Mudança de status feita pelo representante no site volta
+    para o app (e gera a notificação no celular). Denúncia apagada no site some do app.
+  Quando roda: ao abrir o mural do site, ao abrir o Mural do app e depois de o app enviar
+    uma denúncia. No máximo 1 vez por minuto.
+
+LIMITES CONHECIDOS
+  - Quem se cadastrou só pelo app não tem senha no site (é aleatória). Para entrar no site,
+    a pessoa precisa de uma opção de "esqueci a senha", que o site ainda não tem.
+  - Trocar e-mail, cidade ou excluir a conta pelo app muda só o Firebase.
+  - Contas são ligadas SÓ pelo e-mail. Com banco/permitir-cpf-repetido.sql rodado, o mesmo
+    CPF pode ter várias contas (ex.: conta do site e conta do Google com e-mails diferentes);
+    cada e-mail vira uma conta separada no site.

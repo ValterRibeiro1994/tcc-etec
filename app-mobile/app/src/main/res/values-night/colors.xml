@@ -21,4 +21,5 @@
     <color name="sbc_circulo_stat">#4A5838</color>
     <color name="sbc_contorno">#6E7E68</color>
     <color name="sbc_categoria">#A9C79E</color>
+    <color name="sbc_perigo">#EF9A9A</color>
 </resources>

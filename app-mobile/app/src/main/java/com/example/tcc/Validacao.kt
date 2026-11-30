@@ -7,9 +7,21 @@ import java.time.LocalDate
  * importação, então nada é aceito no celular e recusado depois no banco de dados.
  */
 object Regras {
-    // Categorias que existem em tb_categoria (chave estrangeira em tb_denuncia).
-    // Se criar uma categoria nova no banco, inclua o nome aqui e em regrasfirebase.txt.
-    val CATEGORIAS = listOf("Iluminação Publica", "Infraestrutura", "Saneamento")
+    // Categorias que existem em tb_categoria (chave estrangeira em tb_denuncia), escritas
+    // EXATAMENTE como no banco. Se criar uma categoria nova no banco, inclua o nome aqui e
+    // em regrasfirebase.txt. "Outros Serviços Urbanos" fica por último de propósito.
+    val CATEGORIAS = listOf(
+        "Buracos e Pavimentação",
+        "Calçadas e Acessibilidade",
+        "Coleta de Lixo e Entulho",
+        "Iluminação Publica",
+        "Limpeza de Bueiros e Bocas",
+        "Manutenção de Praças",
+        "Poda de Árvores e Mato",
+        "Sinalização e Trânsito",
+        "Vazamento de Água e Esgoto",
+        "Outros Serviços Urbanos"
+    )
 
     const val TITULO_MAX = 60
     const val DESCRICAO_MAX = 2000      // o site limita a 2000

@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/sbc_fundo"
+    android:orientation="vertical"
+    tools:context=".ConfiguracoesScreen">
+
+    <include
+        android:id="@+id/topo"
+        layout="@layout/view_topo_tela" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:theme="@style/ThemeOverlay.TCC.Verde">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Ajuste a aparência do app e os dados da sua conta."
+                android:textColor="@color/sbc_texto_secundario"
+                android:textSize="14sp" />
+
+
+            <!-- ================= APARÊNCIA ================= -->
+            <com.google.android.material.card.MaterialCardView style="@style/CardConfig">
+
+                <LinearLayout style="@style/ConteudoCardConfig">
+
+                    <TextView style="@style/TituloCardConfig" android:text="Aparência" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchModoEscuro"
+                        style="@style/LinhaSwitchConfig"
+                        android:text="☾   Modo escuro" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+
+            <!-- ================= NOTIFICAÇÕES ================= -->
+            <com.google.android.material.card.MaterialCardView style="@style/CardConfig">
+
+                <LinearLayout style="@style/ConteudoCardConfig">
+
+                    <TextView style="@style/TituloCardConfig" android:text="Notificações" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchNotificacoesCelular"
+                        style="@style/LinhaSwitchConfig"
+                        android:text="Receber notificações no celular" />
+
+                    <TextView
+                        style="@style/DescricaoConfig"
+                        android:text="Avisa quando o status de uma denúncia sua mudar e quando houver novidades no app." />
+
+                    <TextView
+                        android:id="@+id/txtStatusNotificacoes"
+                        style="@style/DescricaoConfig"
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/sbc_acento"
+                        android:text="Notificações desativadas." />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+
+            <!-- ================= ESTADO E CIDADE ================= -->
+            <com.google.android.material.card.MaterialCardView style="@style/CardConfig">
+
+                <LinearLayout style="@style/ConteudoCardConfig">
+
+                    <TextView style="@style/TituloCardConfig" android:text="Estado e cidade" />
+                    <TextView style="@style/DescricaoConfig" android:text="Onde você mora." />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/campoEstado"
+                        style="@style/CampoListaConfig"
+                        android:hint="Estado">
+
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                            android:id="@+id/edtEstado"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="none" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/campoCidade"
+                        style="@style/CampoConfig"
+                        android:hint="Cidade">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtCidade"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textCapCharacters"
+                            android:maxLength="50" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSalvarLocalizacao"
+                        style="@style/BotaoVerdeConfig"
+                        android:text="Salvar localização" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+
+            <!-- ================= FORMAS DE ENTRAR ================= -->
+            <com.google.android.material.card.MaterialCardView style="@style/CardConfig">
+
+                <LinearLayout style="@style/ConteudoCardConfig">
+
+                    <TextView style="@style/TituloCardConfig" android:text="Formas de entrar" />
+                    <TextView
+                        style="@style/DescricaoConfig"
+                        android:text="Conecte o Google e o e-mail na MESMA conta: entrando por qualquer um, você vê as mesmas denúncias e o mesmo perfil." />
+
+                    <!-- E-MAIL E SENHA -->
+                    <TextView
+                        android:id="@+id/txtProvedorSenha"
+                        style="@style/TituloCardConfig"
+                        android:layout_marginTop="14dp"
+                        android:textSize="15sp"
+                        android:text="✉   E-mail e senha" />
+                    <TextView
+                        android:id="@+id/txtProvedorSenhaStatus"
+                        style="@style/DescricaoConfig"
+                        android:text="Conectado" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutCriarSenha"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/campoCriarSenha"
+                            style="@style/CampoConfig"
+                            android:hint="Nova senha (mín. 8 caracteres)"
+                            app:endIconMode="password_toggle">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/edtCriarSenha"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textPassword" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/campoCriarSenhaConfirmar"
+                            style="@style/CampoConfig"
+                            android:hint="Confirmar senha"
+                            app:endIconMode="password_toggle">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/edtCriarSenhaConfirmar"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textPassword" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnCriarSenha"
+                            style="@style/BotaoVerdeConfig"
+                            android:text="Criar senha" />
+
+                    </LinearLayout>
+
+                    <!-- GOOGLE -->
+                    <TextView
+                        android:id="@+id/txtProvedorGoogle"
+                        style="@style/TituloCardConfig"
+                        android:layout_marginTop="16dp"
+                        android:textSize="15sp"
+                        android:text="G   Google" />
+                    <TextView
+                        android:id="@+id/txtProvedorGoogleStatus"
+                        style="@style/DescricaoConfig"
+                        android:text="Não conectado" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnConectarGoogle"
+                        style="@style/BotaoVerdeConfig"
+                        android:text="Conectar Google"
+                        android:visibility="gone" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+
+            <!-- ================= CPF (só aparece quando falta) ================= -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardCpf"
+                style="@style/CardConfig"
+                android:visibility="gone"
+                app:strokeColor="@color/sbc_acento">
+
+                <LinearLayout style="@style/ConteudoCardConfig">
+
+                    <TextView style="@style/TituloCardConfig" android:text="CPF" />
+                    <TextView
+                        style="@style/DescricaoConfig"
+                        android:text="Sua conta ainda não tem CPF. Ele é necessário para suas denúncias aparecerem também no site. Não é mostrado para ninguém." />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/campoCpf"
+                        style="@style/CampoConfig"
+                        android:hint="CPF (somente números)">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtCpf"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:maxLength="11" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSalvarCpf"
+                        style="@style/BotaoVerdeConfig"
+                        android:text="Salvar CPF" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+
+            <!-- ================= ALTERAR E-MAIL ================= -->
+            <com.google.android.material.card.MaterialCardView style="@style/CardConfig">
+
+                <LinearLayout style="@style/ConteudoCardConfig">
+
+                    <TextView style="@style/TituloCardConfig" android:text="Alterar e-mail" />
+                    <TextView
+                        android:id="@+id/txtEmailAtual"
+                        style="@style/DescricaoConfig"
+                        android:text="Digite o novo e-mail e confirme com a sua senha." />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/campoNovoEmail"
+                        style="@style/CampoConfig"
+                        android:hint="Novo e-mail">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtNovoEmail"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textEmailAddress"
+                            android:maxLength="120" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/campoSenhaEmail"
+                        style="@style/CampoConfig"
+                        android:hint="Senha atual"
+                        app:endIconMode="password_toggle">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtSenhaEmail"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textPassword" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAlterarEmail"
+                        style="@style/BotaoVerdeConfig"
+                        android:text="Alterar e-mail" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+
+            <!-- ================= ALTERAR SENHA ================= -->
+            <com.google.android.material.card.MaterialCardView style="@style/CardConfig">
+
+                <LinearLayout style="@style/ConteudoCardConfig">
+
+                    <TextView style="@style/TituloCardConfig" android:text="Alterar senha" />
+                    <TextView style="@style/DescricaoConfig" android:text="Use uma senha com pelo menos 8 caracteres." />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/campoSenhaAtual"
+                        style="@style/CampoConfig"
+                        android:hint="Senha atual"
+                        app:endIconMode="password_toggle">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtSenhaAtual"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textPassword" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/campoNovaSenha"
+                        style="@style/CampoConfig"
+                        android:hint="Nova senha"
+                        app:endIconMode="password_toggle">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtNovaSenha"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textPassword" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/campoConfirmarSenha"
+                        style="@style/CampoConfig"
+                        android:hint="Confirmar nova senha"
+                        app:endIconMode="password_toggle">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtConfirmarSenha"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textPassword" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAlterarSenha"
+                        style="@style/BotaoVerdeConfig"
+                        android:text="Alterar senha" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+
+            <!-- ================= SAIR DA CONTA ================= -->
+            <com.google.android.material.card.MaterialCardView style="@style/CardConfig">
+
+                <LinearLayout
+                    style="@style/ConteudoCardConfig"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView style="@style/TituloCardConfig" android:text="Sair da conta" />
+                        <TextView
+                            android:id="@+id/txtContaConectada"
+                            style="@style/DescricaoConfig"
+                            android:text="Encerra a sessão neste celular." />
+
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSair"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:text="Sair"
+                        android:textColor="@color/sbc_texto"
+                        app:strokeColor="@color/sbc_borda" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+
+            <!-- ================= EXCLUIR CONTA ================= -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/CardConfig"
+                android:layout_marginBottom="8dp"
+                app:strokeColor="@color/sbc_perigo">
+
+                <LinearLayout style="@style/ConteudoCardConfig">
+
+                    <TextView
+                        style="@style/TituloCardConfig"
+                        android:text="Excluir conta"
+                        android:textColor="@color/sbc_perigo" />
+                    <TextView
+                        android:id="@+id/txtExcluirInstrucao"
+                        style="@style/DescricaoConfig"
+                        android:text="Essa ação não pode ser desfeita. Digite sua senha para confirmar." />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/campoSenhaExcluir"
+                        style="@style/CampoConfig"
+                        android:hint="Senha atual"
+                        app:endIconMode="password_toggle">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtSenhaExcluir"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textPassword" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnExcluirConta"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Excluir minha conta"
+                        android:textColor="@color/sbc_perigo"
+                        app:strokeColor="@color/sbc_perigo" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+
+            <TextView
+                android:id="@+id/txtVersao"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="RelateSBC · versão 1.0"
+                android:textColor="@color/sbc_texto_secundario"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

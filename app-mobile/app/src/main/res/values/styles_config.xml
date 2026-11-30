@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Estilos da tela Configurações (as cores vêm da paleta, então funcionam no claro e no escuro) -->
+<resources>
+
+    <!-- Verde do app nos campos, cursores e interruptores (em vez do roxo padrão do Material) -->
+    <style name="ThemeOverlay.TCC.Verde" parent="">
+        <item name="colorPrimary">@color/sbc_botao_principal</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorOnSurface">@color/sbc_texto</item>
+        <item name="colorOnSurfaceVariant">@color/sbc_texto_secundario</item>
+        <item name="colorOutline">@color/sbc_borda_campo</item>
+        <item name="colorSurface">@color/sbc_card</item>
+    </style>
+
+    <style name="CardConfig">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">14dp</item>
+        <item name="cardBackgroundColor">@color/sbc_card</item>
+        <item name="cardCornerRadius">14dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/sbc_borda</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <style name="ConteudoCardConfig">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">18dp</item>
+    </style>
+
+    <style name="TituloCardConfig">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/sbc_texto</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="DescricaoConfig">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textColor">@color/sbc_texto_secundario</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="LinhaSwitchConfig">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textColor">@color/sbc_texto</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="CampoConfig" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+    </style>
+
+    <style name="CampoListaConfig" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+    </style>
+
+    <style name="BotaoVerdeConfig" parent="Widget.Material3.Button">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">14dp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textStyle">bold</item>
+        <item name="backgroundTint">@color/sbc_botao_principal</item>
+        <item name="cornerRadius">10dp</item>
+    </style>
+
+</resources>

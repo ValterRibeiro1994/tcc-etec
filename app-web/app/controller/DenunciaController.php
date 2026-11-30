@@ -2,6 +2,7 @@
 
 // Rotas:
 //   GET  ./denuncia/mural   ->  página do mural (home-mural.html)
+//   GET  ./denuncia/imagem?id=N -> a foto da denúncia (bytes da imagem); usada pelo app Android
 //   GET  ./denuncia/listar  ->  JSON com TODAS as denúncias do mural (inclui o nome de quem denunciou)
 //   GET  ./denuncia/minhas  ->  JSON só com as denúncias do usuário logado (token no cabeçalho Authorization)
 //   GET  ./denuncia/criar   ->  página do formulário "Registrar uma denúncia"
@@ -18,6 +19,37 @@ class DenunciaController {
                 formato: "html", pagina: "app/view/paginas/home-mural.html"
             );
         }
+    }
+
+    // ADICIONADO: GET ./denuncia/imagem?id=N -> a foto da denúncia como imagem (JPG/PNG), não JSON.
+    // É pública como o mural (que já mostra as fotos sem login). O app Android usa este link em "fotoUri".
+    public function imagem(array $requisicao){
+        if ($requisicao['metodo'] !== 'GET') {
+            return RespostaProcesso::resposta('Método inválido');
+        }
+        $id = filter_var($requisicao['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($id === false) {
+            http_response_code(400);
+            return RespostaProcesso::resposta('Informe o id da denúncia');
+        }
+
+        $foto = (new DenunciasRepositorio())->buscarImagem($id);
+        if ($foto === null) {
+            http_response_code(404);
+            return RespostaProcesso::resposta('Denúncia sem foto');
+        }
+
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->buffer($foto);
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true))
+            $mime = 'image/jpeg';
+
+        // envia os bytes da imagem e encerra aqui, sem passar pelo json_encode do index.php
+        header("Content-Type: $mime");
+        header('Content-Length: ' . strlen($foto));
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: public, max-age=86400');
+        echo $foto;
+        exit();
     }
 
     public function listar(array $requisicao){

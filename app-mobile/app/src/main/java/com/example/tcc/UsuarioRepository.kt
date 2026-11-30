@@ -93,6 +93,34 @@ class UsuarioRepository {
     }
 
     /**
+     * Situação do CPF do usuário logado:
+     * - [precisa] = true quando falta o CPF E a conta ainda não está no site (sem mysqlUserId).
+     *   Depois que o site importa a conta, o CPF sai do Firestore e fica só no MySQL.
+     */
+    fun cpfPendente(resultado: (precisa: Boolean) -> Unit) {
+        val uid = auth.currentUser?.uid ?: return
+        db.collection("usuarios").document(uid).get()
+            .addOnSuccessListener { doc ->
+                val temCpf = Regras.somenteDigitos(doc.getString("cpf").orEmpty()).length == 11
+                val vinculado = doc.get("mysqlUserId") != null
+                resultado(doc.exists() && !temCpf && !vinculado)
+            }
+    }
+
+    /** Grava só o CPF no perfil (as regras do Firestore conferem o resto do documento). */
+    fun salvarCpf(cpf: String, sucesso: () -> Unit, erro: (String) -> Unit) {
+        val uid = auth.currentUser?.uid ?: run { erro("Faça login novamente."); return }
+        val digitos = Regras.somenteDigitos(cpf)
+        if (!Regras.cpfValido(digitos)) { erro("CPF inválido. Confira os números."); return }
+        db.collection("usuarios").document(uid)
+            .set(mapOf("cpf" to digitos), SetOptions.merge())
+            .addOnSuccessListener { sucesso() }
+            .addOnFailureListener {
+                erro("Não foi possível salvar o CPF. Confira se nome, sobrenome, cidade e estado estão preenchidos.")
+            }
+    }
+
+    /**
      * Informa se o perfil do usuário logado já tem tudo que o MySQL exige.
      * Depois da importação o CPF é apagado do Firestore e fica o mysqlUserId no lugar.
      */
