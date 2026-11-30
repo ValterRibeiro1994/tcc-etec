@@ -19,9 +19,10 @@ class NotificacoesScreen : AppCompatActivity() {
 
     private lateinit var binding: ActivityNotificacoesBinding
     private val adapter = NotificacaoAdapter { notificacao ->
-        // aviso de denúncia: abre "Minhas denúncias"
+        // aviso de denúncia: abre o detalhe dela (ou "Minhas denúncias" se não souber qual é)
         if (notificacao.tipo == "denuncia") {
-            startActivity(Intent(this, MinhasDenunciasScreen::class.java))
+            if (notificacao.denunciaId.isNotBlank()) DetalheDenunciaScreen.abrir(this, notificacao.denunciaId)
+            else startActivity(Intent(this, MinhasDenunciasScreen::class.java))
         }
     }
 

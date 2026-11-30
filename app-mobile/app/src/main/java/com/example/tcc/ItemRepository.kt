@@ -9,7 +9,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
-import com.google.firebase.firestore.QueryDocumentSnapshot
+import com.google.firebase.firestore.DocumentSnapshot
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -134,6 +134,17 @@ object ItemRepository {
         val cloud = CloudinaryConfig.CLOUD_NAME
         require(cloud.matches(Regex("[A-Za-z0-9_-]+"))) { "Cloud name inválido." }
         val boundary = "----RelateSBC${UUID.randomUUID().toString().replace("-", "")}"
+        // Nome/ID ÚNICO para cada foto. Antes todas iam como "denuncia.jpg": se o preset usa o
+        // nome do arquivo como ID, o Cloudinary devolvia a PRIMEIRA foto para todas (upload sem
+        // assinatura não pode sobrescrever) e toda denúncia nova ficava com a mesma imagem.
+        val idUnico = "denuncia_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(8)}"
+
+        // Foto reduzida (1280 px, JPEG) antes de enviar; se não der para reduzir, vai a original
+        val mimeOriginal = context.contentResolver.getType(uri) ?: "image/jpeg"
+        require(mimeOriginal.startsWith("image/")) { "Selecione uma imagem válida." }
+        val reduzida = ImagemReduzida.preparar(context, uri)
+        val mime = if (reduzida != null) "image/jpeg" else mimeOriginal
+
         val url = URL("https://api.cloudinary.com/v1_1/$cloud/image/upload")
         val conn = (url.openConnection() as HttpURLConnection)
         try {
@@ -149,11 +160,14 @@ object ItemRepository {
                 writeText("Content-Disposition: form-data; name=\"upload_preset\"\r\n\r\n")
                 writeText(CloudinaryConfig.UPLOAD_PRESET)
                 writeText("\r\n--$boundary\r\n")
-                writeText("Content-Disposition: form-data; name=\"file\"; filename=\"denuncia.jpg\"\r\n")
-                val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
-                require(mime.startsWith("image/")) { "Selecione uma imagem válida." }
+                writeText("Content-Disposition: form-data; name=\"public_id\"\r\n\r\n")
+                writeText(idUnico)
+                writeText("\r\n--$boundary\r\n")
+                writeText("Content-Disposition: form-data; name=\"file\"; filename=\"$idUnico.jpg\"\r\n")
                 writeText("Content-Type: $mime\r\n\r\n")
-                context.contentResolver.openInputStream(uri)?.use { input ->
+                if (reduzida != null) {
+                    out.write(reduzida)
+                } else context.contentResolver.openInputStream(uri)?.use { input ->
                     val buffer = ByteArray(8192)
                     var total = 0L
                     while (true) {
@@ -176,6 +190,11 @@ object ItemRepository {
                 error("Cloudinary: $mensagem")
             }
             val json = JSONObject(resposta)
+            // "existing": true = o Cloudinary NÃO gravou a foto nova e devolveu uma antiga
+            if (json.optBoolean("existing", false)) {
+                error("Cloudinary: a foto não foi enviada (devolveu uma imagem antiga). " +
+                    "No preset ${CloudinaryConfig.UPLOAD_PRESET}, ative \"Unique filename\".")
+            }
             val secureUrl = json.getString("secure_url")
             require(secureUrl.startsWith("https://res.cloudinary.com/$cloud/")) { "Resposta inválida do Cloudinary." }
             return secureUrl to json.getString("public_id")
@@ -192,7 +211,7 @@ object ItemRepository {
      */
     private val CAMPOS_FOTO = listOf("fotoUri", "fotoUrl", "imagem", "imagemUrl", "foto", "imagem_denuncia")
 
-    private fun lerFoto(doc: QueryDocumentSnapshot): String? {
+    private fun lerFoto(doc: DocumentSnapshot): String? {
         val valor = CAMPOS_FOTO
             .firstNotNullOfOrNull { campo -> (doc.get(campo) as? String)?.trim()?.takeIf { it.isNotEmpty() } }
             ?: return null
@@ -206,7 +225,7 @@ object ItemRepository {
         }
     }
 
-    private fun converter(doc: QueryDocumentSnapshot): Item {
+    private fun converter(doc: DocumentSnapshot): Item {
         val mysqlId = doc.getLong("mysqlId") ?: 0L
         val idDenuncia = doc.getLong("idDenuncia") ?: 0L
         val id = mysqlId.takeIf { it != 0L }
@@ -276,10 +295,49 @@ object ItemRepository {
     fun observarTodas(sucesso: (List<Item>) -> Unit, erro: (String) -> Unit): ListenerRegistration =
         db.collection("denuncias").addSnapshotListener { resultado, ex ->
             if (ex != null) erro(ex.localizedMessage ?: "Erro ao atualizar denúncias.")
-            else sucesso(resultado?.documents?.mapNotNull { doc -> (doc as? QueryDocumentSnapshot)?.let(::converter) }
+            else sucesso(resultado?.documents?.map(::converter)
                 ?.filterNot { it.removerSolicitado }
                 ?.sortedByDescending { item -> item.criadoEm?.seconds ?: 0L } ?: emptyList())
         }
+
+    /** Uma denúncia pelo id do documento (tela de detalhe). null se não existir mais. */
+    fun buscarPorId(firebaseId: String, sucesso: (Item?) -> Unit, erro: (String) -> Unit) {
+        db.collection("denuncias").document(firebaseId).get()
+            .addOnSuccessListener { doc -> sucesso(if (doc.exists()) converter(doc) else null) }
+            .addOnFailureListener { erro(it.localizedMessage ?: "Erro ao buscar a denúncia.") }
+    }
+
+    /**
+     * Comentários da denúncia, lidos do site (GET denuncia/comentarios?id=N, público).
+     * Só existe para denúncias que já estão no MySQL ([mysqlId] > 0).
+     */
+    fun buscarComentarios(mysqlId: Long, sucesso: (List<Comentario>) -> Unit, erro: (String) -> Unit) {
+        executor.execute {
+            val resultado = runCatching {
+                val conn = URL("${SiteConfig.URL}/denuncia/comentarios?id=$mysqlId").openConnection() as HttpURLConnection
+                try {
+                    conn.connectTimeout = 8000
+                    conn.readTimeout = 15000
+                    val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+                    val lista = json.optJSONArray("dados") ?: return@runCatching emptyList<Comentario>()
+                    (0 until lista.length()).map { i ->
+                        val c = lista.getJSONObject(i)
+                        Comentario(
+                            autor = c.optString("autor").ifBlank { "Usuário" },
+                            texto = c.optString("texto"),
+                            data = c.optString("data"),
+                            representante = c.optString("perfil") == "representante"
+                        )
+                    }
+                } finally {
+                    conn.disconnect()
+                }
+            }
+            mainHandler.post {
+                resultado.fold(sucesso) { erro("Não foi possível carregar os comentários.") }
+            }
+        }
+    }
 
     fun buscarMinhas(sucesso: (List<Item>) -> Unit, erro: (String) -> Unit) {
         val uid = auth.currentUser?.uid ?: run { erro("Usuário não autenticado."); return }

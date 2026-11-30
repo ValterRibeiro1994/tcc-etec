@@ -35,6 +35,21 @@ class RegisterScreen : AppCompatActivity() {
 
         val usuarioRepository = UsuarioRepository()
 
+        // "Termos de Uso" e "Política de Privacidade" sublinhados e clicáveis: abrem o texto
+        val frase = binding.txtTermos.text.toString()
+        binding.txtTermos.text = android.text.SpannableString(frase).apply {
+            listOf("Termos de Uso", "Política de Privacidade").forEach { trecho ->
+                val inicio = frase.indexOf(trecho)
+                if (inicio >= 0) setSpan(object : android.text.style.ClickableSpan() {
+                    override fun onClick(widget: android.view.View) {
+                        // ler pelo diálogo também marca a caixa ao tocar em "Aceito"
+                        Termos.mostrar(this@RegisterScreen, aoAceitar = { binding.chkTermos.isChecked = true })
+                    }
+                }, inicio, inicio + trecho.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+        binding.txtTermos.movementMethod = android.text.method.LinkMovementMethod.getInstance()
+
         binding.button.setOnClickListener {
             val perfil = PerfilUsuario(
                 nome = binding.edtName.text.toString().trim(),
@@ -67,6 +82,11 @@ class RegisterScreen : AppCompatActivity() {
                 }
                 senha.length < 6 -> {
                     binding.edtPassword.error = "A senha deve ter pelo menos 6 caracteres"
+                    return@setOnClickListener
+                }
+                !binding.chkTermos.isChecked -> {
+                    Toast.makeText(this, "Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.",
+                        Toast.LENGTH_LONG).show()
                     return@setOnClickListener
                 }
             }

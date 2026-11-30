@@ -176,28 +176,22 @@ class LoginScreen : AppCompatActivity() {
 
                     val usuario = auth.currentUser ?: return@addOnCompleteListener
 
-                    val nome = usuario.displayName ?: "Usuário"
-                    val email = usuario.email ?: ""
-
-                    criarPerfilSeNaoExiste(usuario.uid, nome, email)
-
-                    val sharedPref = getSharedPreferences(
-                        "DadosDoUsuario",
-                        Context.MODE_PRIVATE
-                    )
-
-                    sharedPref.edit()
-                        .putString("Nome_salvo", nome)
-                        .putString("email_salvo", email)
-                        .apply()
-
-                    Toast.makeText(
-                        this,
-                        "Bem-vindo, $nome!",
-                        Toast.LENGTH_SHORT
-                    ).show()
-
-                    abrirMain()
+                    // Conta NOVA pelo Google: precisa aceitar os termos antes de continuar.
+                    // Se recusar, a conta recém-criada é apagada.
+                    if (task.result?.additionalUserInfo?.isNewUser == true) {
+                        Termos.mostrar(this,
+                            aoAceitar = { concluirLoginGoogle(aceitouTermosAgora = true) },
+                            aoRecusar = {
+                                usuario.delete().addOnCompleteListener {
+                                    auth.signOut()
+                                    Toast.makeText(this,
+                                        "Conta não criada: é preciso aceitar os Termos de Uso.",
+                                        Toast.LENGTH_LONG).show()
+                                }
+                            })
+                    } else {
+                        concluirLoginGoogle(aceitouTermosAgora = false)
+                    }
 
                 } else {
 
@@ -208,6 +202,22 @@ class LoginScreen : AppCompatActivity() {
                     ).show()
                 }
             }
+    }
+
+    private fun concluirLoginGoogle(aceitouTermosAgora: Boolean) {
+        val usuario = auth.currentUser ?: return
+        val nome = usuario.displayName ?: "Usuário"
+        val email = usuario.email ?: ""
+
+        criarPerfilSeNaoExiste(usuario.uid, nome, email, aceitouTermosAgora)
+
+        getSharedPreferences("DadosDoUsuario", Context.MODE_PRIVATE).edit()
+            .putString("Nome_salvo", nome)
+            .putString("email_salvo", email)
+            .apply()
+
+        Toast.makeText(this, "Bem-vindo, $nome!", Toast.LENGTH_SHORT).show()
+        abrirMain()
     }
 
     private fun abrirMain() {
@@ -230,27 +240,30 @@ class LoginScreen : AppCompatActivity() {
  * Cria o perfil do Google só se ele ainda não existir. Antes, cada login com o Google
  * regravava sobrenome/cidade/estado como vazios e apagava o que o usuário já tinha preenchido.
  */
-private fun criarPerfilSeNaoExiste(uid: String, nomeCompleto: String, email: String) {
+private fun criarPerfilSeNaoExiste(uid: String, nomeCompleto: String, email: String, aceitouTermos: Boolean) {
     val ref = FirebaseFirestore.getInstance().collection("usuarios").document(uid)
     ref.get().addOnSuccessListener { doc ->
         if (doc.exists()) return@addOnSuccessListener
         val partes = nomeCompleto.trim().split(Regex("\\s+"), limit = 2)
-        ref.set(
-            mapOf(
-                "uid" to uid,
-                "nome" to partes[0].take(20),
-                "sobrenome" to (partes.getOrNull(1) ?: "").take(60),
-                "email" to email,
-                "perfil" to "municipe",
-                "cidade" to "",
-                "estado" to "",
-                "orgao" to "",
-                "cargo" to "",
-                "areaAtuacao" to "",
-                "avisosEmail" to false,
-                "telefone" to "",
-                "criadoEm" to FieldValue.serverTimestamp()
-            )
+        val dados = mutableMapOf<String, Any>(
+            "uid" to uid,
+            "nome" to partes[0].take(20),
+            "sobrenome" to (partes.getOrNull(1) ?: "").take(60),
+            "email" to email,
+            "perfil" to "municipe",
+            "cidade" to "",
+            "estado" to "",
+            "orgao" to "",
+            "cargo" to "",
+            "areaAtuacao" to "",
+            "avisosEmail" to false,
+            "telefone" to "",
+            "criadoEm" to FieldValue.serverTimestamp()
         )
+        if (aceitouTermos) {
+            dados["termosVersao"] = Termos.VERSAO
+            dados["termosAceitosEm"] = FieldValue.serverTimestamp()
+        }
+        ref.set(dados)
     }
 }

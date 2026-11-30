@@ -16,7 +16,7 @@ import com.example.tcc.databinding.ActivityMinhasDenunciasBinding
 class MinhasDenunciasScreen : AppCompatActivity() {
 
     private lateinit var binding: ActivityMinhasDenunciasBinding
-    private val adapter = ItemAdapter(emptyList()) { item -> confirmarRemocao(item) }
+    private val adapter = ItemAdapter(aoRemover = { item -> confirmarRemocao(item) })
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

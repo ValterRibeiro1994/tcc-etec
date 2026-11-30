@@ -33,3 +33,12 @@ data class Item(
     /** O dono pediu para remover; o site apaga no MySQL e depois o documento some. */
     val removerSolicitado: Boolean = false
 )
+
+/** Comentário de uma denúncia (vem do site: tb_resposta). */
+data class Comentario(
+    val autor: String,
+    val texto: String,
+    val data: String,
+    /** true quando quem respondeu foi um representante da prefeitura */
+    val representante: Boolean
+)

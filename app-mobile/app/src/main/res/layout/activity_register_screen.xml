@@ -167,12 +167,38 @@
                     android:singleLine="true"
                     android:textSize="18sp" />
 
+                <!-- TERMOS DE USO: o cadastro só funciona com a caixa marcada -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.checkbox.MaterialCheckBox
+                        android:id="@+id/chkTermos"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="Aceito os Termos de Uso e a Política de Privacidade"
+                        app:buttonTint="@color/sbc_botao_principal" />
+
+                    <TextView
+                        android:id="@+id/txtTermos"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Li e aceito os Termos de Uso e a Política de Privacidade"
+                        android:textColor="@color/sbc_texto"
+                        android:textSize="15sp" />
+
+                </LinearLayout>
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/button"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:layout_marginStart="38dp"
-                    android:layout_marginTop="42dp"
+                    android:layout_marginTop="24dp"
                     android:layout_marginEnd="38dp"
                     android:text="Cadastre-se"
                     android:textAllCaps="false"

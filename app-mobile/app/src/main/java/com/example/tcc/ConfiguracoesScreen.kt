@@ -68,7 +68,8 @@ class ConfiguracoesScreen : AppCompatActivity() {
 
         val versao = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }
             .getOrNull() ?: "1.0"
-        binding.txtVersao.text = "RelateSBC · versão $versao"
+        binding.txtVersao.text = "RelateSBC · versão $versao\nTermos de Uso e Privacidade"
+        binding.txtVersao.setOnClickListener { Termos.mostrar(this) }
     }
 
     // Ao voltar dos ajustes do Android, mostra o estado real das notificações

@@ -52,6 +52,8 @@ dependencies {
 
     // Baixa e mostra as fotos das denúncias (URLs do Cloudinary)
     implementation("com.github.bumptech.glide:glide:4.16.0")
+    // Lê a orientação da foto (EXIF) para não enviar a imagem deitada depois de reduzir
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
     // Firebase
     implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
     implementation("com.google.firebase:firebase-auth")

@@ -86,6 +86,9 @@ class UsuarioRepository {
             dados["avisosEmail"] = false
             dados["telefone"] = ""
             dados["criadoEm"] = FieldValue.serverTimestamp()
+            // o cadastro só chega aqui com a caixa dos termos marcada
+            dados["termosVersao"] = Termos.VERSAO
+            dados["termosAceitosEm"] = FieldValue.serverTimestamp()
         }
         db.collection("usuarios").document(uid).set(dados, SetOptions.merge())
             .addOnSuccessListener { sucesso() }

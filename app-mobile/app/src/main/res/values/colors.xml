@@ -28,6 +28,13 @@
     <color name="sbc_categoria">#667257</color>        <!-- categoria no cartão do Mural -->
     <color name="sbc_perigo">#C62828</color>           <!-- "Excluir conta" -->
 
+    <!-- Etiqueta de status (mesmas cores no claro e no escuro; texto sempre escuro) -->
+    <color name="status_pendente">#E0E0E0</color>
+    <color name="status_analise">#BBDEFB</color>
+    <color name="status_andamento">#F4BD83</color>
+    <color name="status_concluida">#C8E6C9</color>
+    <color name="status_texto">#111111</color>
+
     <!-- Nomes antigos usados pela tela de denúncia (apontam para a paleta acima) -->
     <color name="fundo_denuncia">@color/sbc_fundo</color>
     <color name="fundo_card">@color/sbc_card</color>

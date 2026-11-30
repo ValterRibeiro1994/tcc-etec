@@ -67,6 +67,27 @@
         <item name="android:layout_marginTop">12dp</item>
     </style>
 
+    <!-- Etiquetas (categoria/status) e texto do detalhe da denúncia -->
+    <style name="EtiquetaDetalhe">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_status</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">5dp</item>
+        <item name="android:paddingBottom">5dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextoDetalhe">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textColor">@color/sbc_texto</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
     <style name="BotaoVerdeConfig" parent="Widget.Material3.Button">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>

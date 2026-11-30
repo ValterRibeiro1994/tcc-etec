@@ -64,6 +64,9 @@
             android:resource="@drawable/ic_notificacao" />
 
         <activity
+            android:name=".DetalheDenunciaScreen"
+            android:exported="false" />
+        <activity
             android:name=".MinhasDenunciasScreen"
             android:exported="false" />
         <activity

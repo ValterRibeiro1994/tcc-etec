@@ -29,6 +29,30 @@ object StatusDenuncia {
     fun concluida(status: String): Boolean =
         normalizar(status) in setOf("concluida", "resolvida")
 
+    /** Cor de fundo da etiqueta de status (o texto usa R.color.status_texto). */
+    fun corEtiqueta(status: String): Int = when (normalizar(status)) {
+        "em analise", "analise" -> R.color.status_analise
+        "em andamento", "andamento" -> R.color.status_andamento
+        "concluida", "resolvida" -> R.color.status_concluida
+        else -> R.color.status_pendente
+    }
+
+    /** Pinta uma etiqueta (TextView com fundo arredondado) com o texto e a cor do status. */
+    fun aplicarEtiqueta(etiqueta: android.widget.TextView, status: String) {
+        val ctx = etiqueta.context
+        etiqueta.text = rotulo(status)
+        etiqueta.backgroundTintList = androidx.core.content.ContextCompat.getColorStateList(ctx, corEtiqueta(status))
+        etiqueta.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.status_texto))
+    }
+
+    /** O que esperar em cada etapa (aparece no detalhe da denúncia). */
+    fun explicacao(status: String): String = when (normalizar(status)) {
+        "em analise", "analise" -> "Um representante da prefeitura está analisando a sua denúncia."
+        "em andamento", "andamento" -> "A prefeitura já está trabalhando para resolver o problema."
+        "concluida", "resolvida" -> "O problema foi resolvido. Obrigado por ajudar a cidade!"
+        else -> "A denúncia foi recebida e aguarda a análise de um representante da prefeitura."
+    }
+
     /** "agora", "há 5 minutos", "há 2 dias"... no idioma do celular. */
     fun tempoRelativo(criadoEm: Timestamp?): String {
         val ms = criadoEm?.toDate()?.time ?: return ""

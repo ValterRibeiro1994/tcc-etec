@@ -16,9 +16,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.NestedScrollView
+import androidx.core.widget.doAfterTextChanged
 
 class ComplaintScreen : AppCompatActivity() {
     private lateinit var editTitulo: EditText
@@ -50,11 +49,7 @@ class ComplaintScreen : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_complaint_screen)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            insets
-        }
+        aplicarMargensDoSistema(findViewById(R.id.main))
 
         editTitulo = findViewById(R.id.editTitulo)
         spinnerCategoria = findViewById(R.id.spinnerCategoria)
@@ -102,6 +97,60 @@ class ComplaintScreen : AppCompatActivity() {
             finish()
         }
         findViewById<Button>(R.id.btnNovaDenuncia).setOnClickListener { limparFormulario() }
+
+        configurarBuscaCep()
+    }
+
+    // =====================================
+    // CEP -> preenche rua, bairro, cidade e UF (ViaCEP)
+    // =====================================
+
+    private var ultimoCepBuscado = ""
+
+    private fun configurarBuscaCep() {
+        val campoCep = findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.campoCep)
+        val ajudaPadrao = campoCep.helperText
+
+        editCep.doAfterTextChanged { texto ->
+            val digitos = Regras.somenteDigitos(texto?.toString().orEmpty())
+            campoCep.error = null
+            if (digitos.length < 8) {
+                campoCep.helperText = ajudaPadrao
+                ultimoCepBuscado = ""
+                return@doAfterTextChanged
+            }
+            if (digitos == ultimoCepBuscado) return@doAfterTextChanged
+            ultimoCepBuscado = digitos
+
+            campoCep.helperText = "Buscando endereço…"
+            BuscaCep.buscar(digitos,
+                sucesso = { endereco ->
+                    // a pessoa mudou o CEP enquanto buscava: ignora a resposta antiga
+                    if (isFinishing || isDestroyed || digitos != ultimoCepBuscado) return@buscar
+                    preencherEndereco(endereco)
+                    campoCep.helperText = "Endereço encontrado ✓ Confira e informe o número."
+                },
+                erro = { mensagem ->
+                    if (isFinishing || isDestroyed || digitos != ultimoCepBuscado) return@buscar
+                    campoCep.helperText = null
+                    campoCep.error = mensagem
+                }
+            )
+        }
+    }
+
+    /** Só troca o que a ViaCEP trouxe; número e complemento ficam com a pessoa. */
+    private fun preencherEndereco(e: EnderecoCep) {
+        if (e.rua.isNotBlank()) editEndereco.setText(e.rua.take(Regras.RUA_MAX))
+        if (e.bairro.isNotBlank()) editBairro.setText(e.bairro.take(Regras.BAIRRO_MAX))
+        if (e.cidade.isNotBlank()) editCidade.setText(e.cidade.take(Regras.CIDADE_MAX))
+        if (e.estado.length == 2) editEstado.setText(e.estado)
+        listOf(editEndereco, editBairro, editCidade, editEstado).forEach { it.error = null }
+
+        // CEP geral de cidade pequena não tem rua: leva o cursor para a rua; senão, para o número
+        val proximo = if (e.rua.isBlank()) editEndereco else editNumero
+        proximo.requestFocus()
+        proximo.setSelection(proximo.text.length)
     }
 
     private fun cadastrarDenuncia() {

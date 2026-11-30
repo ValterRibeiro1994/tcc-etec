@@ -3,18 +3,12 @@ package com.example.tcc
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.Button
-import android.widget.ImageButton
 import android.widget.LinearLayout
-import android.widget.TextView
 
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 
 import com.example.tcc.databinding.ActivityMainBinding
 import com.google.android.material.button.MaterialButton
@@ -22,10 +16,7 @@ import com.google.android.material.button.MaterialButton
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-
-    private lateinit var recyclerItens: RecyclerView
-    private lateinit var textSemResultados: TextView
-    private lateinit var itemAdapter: ItemAdapter
+    private val itemAdapter = ItemAdapter()
 
     private var listaCompleta: List<Item> = emptyList()
 
@@ -38,127 +29,30 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         enableEdgeToEdge()
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        aplicarMargensDoSistema(binding.main)
 
-        // ==============================
-        // BARRA DO SISTEMA
-        // ==============================
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
-
-            val systemBars =
-                insets.getInsets(WindowInsetsCompat.Type.systemBars())
-
-            v.setPadding(
-                systemBars.left,
-                systemBars.top,
-                systemBars.right,
-                systemBars.bottom
-            )
-
-            insets
-        }
-
-
-        // ==============================
-        // RECYCLERVIEW
-        // ==============================
-
-        recyclerItens = findViewById(R.id.recyclerItens)
-
-        textSemResultados =
-            findViewById(R.id.textSemResultados)
-
-        recyclerItens.layoutManager =
-            LinearLayoutManager(this)
-
-        itemAdapter =
-            ItemAdapter(emptyList())
-
-        recyclerItens.adapter =
-            itemAdapter
-
-
-        // ==============================
-        // FILTROS
-        // ==============================
+        binding.recyclerItens.layoutManager = LinearLayoutManager(this)
+        binding.recyclerItens.adapter = itemAdapter
 
         configurarFiltros()
 
-
-        // ==============================
-        // BOTÃO MAIN
-        // ==============================
-
-        val botaoHome =
-            findViewById<ImageButton>(R.id.btnMain)
-
-        botaoHome.setOnClickListener {
-
-            // Já estamos na MainActivity.
-            // Apenas volta a lista para o topo.
-
-            if (itemAdapter.itemCount > 0) {
-                recyclerItens.smoothScrollToPosition(0)
-            }
+        // Início: já estamos aqui, então só volta a lista para o topo
+        binding.btnMain.setOnClickListener {
+            if (itemAdapter.itemCount > 0) binding.recyclerItens.smoothScrollToPosition(0)
         }
 
-
-        // ==============================
-        // BOTÃO DENÚNCIA
-        // ==============================
-
-        val botaoComplaint =
-            findViewById<ImageButton>(R.id.btnDenuncia)
-
-        botaoComplaint.setOnClickListener {
-
-            val intent = Intent(
-                this,
-                ComplaintScreen::class.java
-            )
-
-            startActivity(intent)
+        val abrirNovaDenuncia = View.OnClickListener {
+            startActivity(Intent(this, ComplaintScreen::class.java))
         }
+        binding.btnDenuncia.setOnClickListener(abrirNovaDenuncia)
+        binding.btnNovaDenuncia.setOnClickListener(abrirNovaDenuncia)
 
-
-        // ==============================
-        // + NOVA DENÚNCIA
-        // ==============================
-
-        val botaoNovaDenuncia =
-            findViewById<Button>(R.id.btnNovaDenuncia)
-
-        botaoNovaDenuncia.setOnClickListener {
-
-            val intent = Intent(
-                this,
-                ComplaintScreen::class.java
-            )
-
-            startActivity(intent)
-        }
-
-
-        // ==============================
-        // BOTÃO USER
-        // ==============================
-
-        val botaoUser =
-            findViewById<ImageButton>(R.id.btnUser)
-
-        botaoUser.setOnClickListener {
-
-            val intent = Intent(
-                this,
-                UsersScreen::class.java
-            )
-
-            startActivity(intent)
+        binding.btnUser.setOnClickListener {
+            startActivity(Intent(this, UsersScreen::class.java))
         }
     }
 
@@ -276,28 +170,10 @@ class MainActivity : AppCompatActivity() {
             }
 
 
-        itemAdapter.atualizarLista(
-            listaFiltrada
-        )
+        itemAdapter.atualizarLista(listaFiltrada)
 
-
-        // Se não tiver resultado
-
-        if (listaFiltrada.isEmpty()) {
-
-            recyclerItens.visibility =
-                View.GONE
-
-            textSemResultados.visibility =
-                View.VISIBLE
-
-        } else {
-
-            recyclerItens.visibility =
-                View.VISIBLE
-
-            textSemResultados.visibility =
-                View.GONE
-        }
+        val vazia = listaFiltrada.isEmpty()
+        binding.recyclerItens.visibility = if (vazia) View.GONE else View.VISIBLE
+        binding.textSemResultados.visibility = if (vazia) View.VISIBLE else View.GONE
     }
 }

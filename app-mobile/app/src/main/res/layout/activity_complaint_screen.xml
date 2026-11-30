@@ -500,6 +500,7 @@
                 </LinearLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/campoCep"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="18dp"
@@ -512,7 +513,7 @@
                     app:boxStrokeColor="@color/sbc_acento"
                     app:hintTextColor="@color/sbc_acento"
                     app:helperTextEnabled="true"
-                    app:helperText="Somente números">
+                    app:helperText="Digite o CEP para preencher o endereço sozinho">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/editCep"
